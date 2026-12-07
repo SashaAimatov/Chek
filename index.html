@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Чек Aimatov Silver Group</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+  :root { --bg:#f4f4f5; --card:#fff; --text:#18181b; --muted:#71717a; --line:#d4d4d8; --accent:#18181b; --accent-text:#fff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#18181b; --card:#27272a; --text:#fafafa; --muted:#a1a1aa; --line:#3f3f46; --accent:#fafafa; --accent-text:#18181b; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:16px; background:var(--bg); color:var(--text); font-family:system-ui,sans-serif; }
+  .wrap { max-width:480px; margin:0 auto; }
+  h1 { font-size:20px; margin:0 0 12px; }
+  details { background:var(--card); border:1px solid var(--line); border-radius:12px; margin-bottom:10px; }
+  summary { padding:13px 14px; font-weight:600; cursor:pointer; list-style:none; }
+  summary::-webkit-details-marker { display:none; }
+  summary::after { content:"▾"; float:right; color:var(--muted); }
+  details[open] summary::after { content:"▴"; }
+  .body { padding:0 14px 14px; }
+  label { display:block; font-size:13px; color:var(--muted); margin:10px 0 4px; }
+  input[type=text], input:not([type]), input[type=number], input[type=datetime-local], select, textarea {
+    width:100%; padding:10px; font-size:16px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--text); font-family:inherit; }
+  textarea { min-height:70px; }
+  .row { display:flex; gap:8px; align-items:flex-end; }
+  .row > * { flex:1; }
+  .chk { display:flex; align-items:center; gap:10px; margin:10px 0 0; font-size:15px; color:var(--text); }
+  .chk input { width:20px; height:20px; flex:none; }
+  input[type=range] { width:100%; }
+  button { width:100%; padding:12px; margin-top:12px; font-size:16px; border:0; border-radius:10px; background:var(--accent); color:var(--accent-text); cursor:pointer; }
+  button.sec { background:transparent; color:var(--text); border:1px solid var(--line); margin-top:8px; }
+  button.small { width:auto; padding:10px 14px; margin:0; flex:none; }
+  .item { display:flex; gap:6px; margin-top:8px; }
+  .item .n { flex:3; } .item .p { flex:1.4; } .item .q { flex:.8; }
+  .item button { width:42px; padding:0; margin:0; flex:none; background:transparent; color:var(--muted); border:1px solid var(--line); }
+  #out { display:none; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; text-align:center; margin-top:14px; }
+  #out img { width:100%; max-width:384px; background:#fff; border:1px solid var(--line); }
+  .hint { font-size:13px; color:var(--muted); margin:10px 0 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Чек Aimatov Silver Group</h1>
+
+  <details open>
+    <summary>Услуги и цены</summary>
+    <div class="body">
+      <div id="items"></div>
+      <button class="sec" id="addItem" type="button">+ Добавить позицию</button>
+    </div>
+  </details>
+
+  <details>
+    <summary>Оплата</summary>
+    <div class="body">
+      <label for="pay">Способ оплаты</label>
+      <select id="pay"><option>БЕЗНАЛИЧНЫМИ</option><option>НАЛИЧНЫМИ</option></select>
+      <label for="cashGiven">Получено наличными (для сдачи, необязательно)</label>
+      <input id="cashGiven" inputmode="decimal" placeholder="например 100">
+      <label for="vat">Строка про НДС (пусто = не показывать)</label>
+      <input id="vat">
+      <label class="chk"><input type="checkbox" id="showVat"> Показывать строку НДС</label>
+    </div>
+  </details>
+
+  <details>
+    <summary>Компания</summary>
+    <div class="body">
+      <label for="company">Название</label>
+      <input id="company">
+      <label for="city">Город</label>
+      <input id="city">
+      <label for="address">Адрес (необязательно)</label>
+      <input id="address">
+      <label for="inn">ИНН</label>
+      <div class="row">
+        <input id="inn" inputmode="numeric">
+        <button class="sec small" id="rndInn" type="button">Случайный</button>
+      </div>
+      <label for="sno">СНО</label>
+      <input id="sno">
+      <label for="place">Место расчетов (пусто = город)</label>
+      <input id="place">
+      <label for="cashier">Кассир</label>
+      <input id="cashier">
+      <label for="site">Сайт</label>
+      <input id="site">
+      <label for="thanks">Строка внизу</label>
+      <input id="thanks">
+    </div>
+  </details>
+
+  <details>
+    <summary>Реквизиты чека</summary>
+    <div class="body">
+      <label for="title">Заголовок</label>
+      <input id="title">
+      <label for="opType">Тип операции</label>
+      <input id="opType">
+
+      <label for="numMode">Номер чека</label>
+      <select id="numMode"><option value="auto">Автоматически</option><option value="manual">Свой</option></select>
+      <input id="numManual" placeholder="свой номер чека" style="margin-top:6px">
+
+      <label for="shiftMode">Номер смены</label>
+      <select id="shiftMode"><option value="auto">По дате (ДДММ)</option><option value="manual">Свой</option></select>
+      <input id="shiftManual" placeholder="свой номер смены" style="margin-top:6px">
+
+      <label for="timeMode">Дата и время</label>
+      <select id="timeMode"><option value="auto">Из интернета (Екатеринбург)</option><option value="manual">Вручную</option></select>
+      <input id="timeManual" type="datetime-local" style="margin-top:6px">
+    </div>
+  </details>
+
+  <details>
+    <summary>Что показывать</summary>
+    <div class="body">
+      <label class="chk"><input type="checkbox" id="showInn"> ИНН</label>
+      <label class="chk"><input type="checkbox" id="showSno"> СНО</label>
+      <label class="chk"><input type="checkbox" id="showPlace"> Место расчетов</label>
+      <label class="chk"><input type="checkbox" id="showCashier"> Кассир</label>
+      <label class="chk"><input type="checkbox" id="showShift"> Смена</label>
+      <label class="chk"><input type="checkbox" id="showSite"> Сайт</label>
+      <label class="chk"><input type="checkbox" id="qrOn"> QR-код</label>
+      <label for="qrCustom">Текст в QR (пусто = автоматически: компания, номер, услуги, сумма, дата)</label>
+      <textarea id="qrCustom"></textarea>
+    </div>
+  </details>
+
+  <details>
+    <summary>Вид чека</summary>
+    <div class="body">
+      <label for="width">Ширина ленты</label>
+      <select id="width">
+        <option value="32">57–58 мм (32 символа)</option>
+        <option value="48">80 мм (48 символов)</option>
+      </select>
+      <label for="fontSize">Размер шрифта: <span id="fsV"></span></label>
+      <input type="range" id="fontSize" min="11" max="18" step="0.5">
+      <label for="lineH">Межстрочный интервал: <span id="lhV"></span></label>
+      <input type="range" id="lineH" min="18" max="36" step="1">
+      <label for="qrSize">Размер QR: <span id="qsV"></span></label>
+      <input type="range" id="qrSize" min="120" max="300" step="10">
+      <label class="chk"><input type="checkbox" id="bold"> Жирный шрифт</label>
+      <button class="sec" id="reset" type="button">Сбросить все настройки</button>
+    </div>
+  </details>
+
+  <button id="make" type="button">Создать чек</button>
+
+  <div id="out">
+    <img id="img" alt="Чек">
+    <button id="share" type="button">Поделиться (отправить в Fun Print)</button>
+    <button class="sec" id="dl" type="button">Скачать PNG</button>
+    <p class="hint">Системная печать Android не видит Fun Print, поэтому чек отправляется картинкой: «Поделиться» и выбрать Fun Print, либо скачать PNG и открыть его в Fun Print. Ещё можно зажать картинку и сохранить в галерею.</p>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const TZ = 'Asia/Yekaterinburg';
+let W = 32;
+
+// ИНН с намеренно неверной контрольной цифрой: настоящей организации принадлежать не может
+function makeInn() {
+  const k = [2, 4, 10, 3, 5, 9, 4, 6, 8];
+  const d = [6, 6];
+  while (d.length < 9) d.push(Math.floor(Math.random() * 10));
+  const ok = (d.reduce((s, v, i) => s + v * k[i], 0) % 11) % 10;
+  let last = Math.floor(Math.random() * 10);
+  if (last === ok) last = (last + 1) % 10;
+  return d.join('') + last;
+}
+
+const DEFAULTS = {
+  company: 'Aimatov Silver Group', city: 'г. Каменск-Уральский', address: '', inn: makeInn(),
+  sno: 'УСН доход', vat: 'НДС не облагается', place: '', cashier: 'Кондуктор',
+  title: 'КАССОВЫЙ ЧЕК', opType: 'ПРИХОД', thanks: 'Спасибо!', site: 'aimatov-silver.example',
+  pay: 'БЕЗНАЛИЧНЫМИ', cashGiven: '', numMode: 'auto', numManual: '', shiftMode: 'auto', shiftManual: '',
+  timeMode: 'auto', timeManual: '', qrCustom: '', qrSize: '220', fontSize: '15', lineH: '26', width: '32',
+  showInn: true, showSno: true, showVat: true, showPlace: true, showCashier: true, showShift: true,
+  showSite: true, qrOn: true, bold: true
+};
+const DEFAULT_ITEMS = [{ name: 'Оплата проезда', price: '40.00', qty: '1' }];
+
+function setVal(id, v) {
+  const el = $(id);
+  if (typeof DEFAULTS[id] === 'boolean') el.checked = !!v; else el.value = v;
+}
+function getVal(id) {
+  const el = $(id);
+  return typeof DEFAULTS[id] === 'boolean' ? el.checked : el.value;
+}
+
+function addItem(it) {
+  const row = document.createElement('div');
+  row.className = 'item';
+  row.innerHTML =
+    '<input class="n" placeholder="Услуга">' +
+    '<input class="p" inputmode="decimal" placeholder="Цена">' +
+    '<input class="q" inputmode="numeric" placeholder="Кол.">' +
+    '<button type="button" aria-label="Удалить">×</button>';
+  row.querySelector('.n').value = it.name;
+  row.querySelector('.p').value = it.price;
+  row.querySelector('.q').value = it.qty;
+  row.querySelector('button').addEventListener('click', () => { row.remove(); save(); });
+  $('items').appendChild(row);
+}
+
+function readItems() {
+  return [...document.querySelectorAll('#items .item')].map(r => ({
+    name: r.querySelector('.n').value.trim(),
+    price: r.querySelector('.p').value,
+    qty: r.querySelector('.q').value
+  }));
+}
+
+function collect() {
+  const s = {};
+  for (const id in DEFAULTS) s[id] = getVal(id);
+  s.items = readItems();
+  return s;
+}
+
+function save() {
+  updateLabels();
+  try { localStorage.setItem('as_settings', JSON.stringify(collect())); } catch (e) {}
+}
+
+function load() {
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem('as_settings') || '{}') || {}; } catch (e) {}
+  for (const id in DEFAULTS) setVal(id, id in saved ? saved[id] : DEFAULTS[id]);
+  $('items').innerHTML = '';
+  const items = Array.isArray(saved.items) && saved.items.length ? saved.items : DEFAULT_ITEMS;
+  items.forEach(addItem);
+  updateLabels();
+}
+
+function updateLabels() {
+  $('fsV').textContent = $('fontSize').value;
+  $('lhV').textContent = $('lineH').value;
+  $('qsV').textContent = $('qrSize').value;
+  $('numManual').style.display = $('numMode').value === 'manual' ? '' : 'none';
+  $('shiftManual').style.display = $('shiftMode').value === 'manual' ? '' : 'none';
+  $('timeManual').style.display = $('timeMode').value === 'manual' ? '' : 'none';
+}
+
+document.addEventListener('input', save);
+document.addEventListener('change', save);
+$('addItem').addEventListener('click', () => { addItem({ name: '', price: '', qty: '1' }); save(); });
+$('rndInn').addEventListener('click', () => { $('inn').value = makeInn(); save(); });
+$('reset').addEventListener('click', () => {
+  if (!confirm('Сбросить все настройки?')) return;
+  try { localStorage.removeItem('as_settings'); } catch (e) {}
+  load();
+});
+
+// ---------- текст чека ----------
+function wrap(text) {
+  const out = [];
+  let cur = '';
+  for (let word of String(text).trim().split(/\s+/)) {
+    if (!word) continue;
+    while (word.length > W) {
+      if (cur) { out.push(cur); cur = ''; }
+      out.push(word.slice(0, W));
+      word = word.slice(W);
+    }
+    if (!cur) cur = word;
+    else if ((cur + ' ' + word).length <= W) cur += ' ' + word;
+    else { out.push(cur); cur = word; }
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+const pair = (l, r) => l + ' '.repeat(Math.max(1, W - l.length - r.length)) + r;
+
+async function getNow() {
+  try {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 2500);
+    const r = await fetch('https://worldtimeapi.org/api/timezone/' + TZ, { signal: ctl.signal });
+    clearTimeout(t);
+    const j = await r.json();
+    return new Date(j.utc_datetime);
+  } catch (e) { return new Date(); }
+}
+
+function timeParts(s, now) {
+  if (s.timeMode === 'manual') {
+    const m = String(s.timeManual).match(/(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+    if (m) return { year: m[1], month: m[2], day: m[3], hour: m[4], minute: m[5] };
+  }
+  const o = {};
+  new Intl.DateTimeFormat('ru-RU', {
+    timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hour12: false
+  }).formatToParts(now).forEach(p => o[p.type] = p.value);
+  return o;
+}
+
+function nextCounter() {
+  let n = 0;
+  try { n = parseInt(localStorage.getItem('as_counter') || '0', 10) || 0; } catch (e) {}
+  n += 1;
+  try { localStorage.setItem('as_counter', String(n)); } catch (e) {}
+  return n;
+}
+
+function buildReceipt(s, now) {
+  W = parseInt(s.width, 10) || 32;
+  const p = timeParts(s, now);
+  const dateStr = `${p.day}.${p.month}.${p.year} ${p.hour}:${p.minute}`;
+  const number = s.numMode === 'manual' && s.numManual.trim()
+    ? s.numManual.trim()
+    : `AS-${p.year}${p.month}${p.day}-${String(nextCounter()).padStart(4, '0')}`;
+  const shift = s.shiftMode === 'manual' && s.shiftManual.trim() ? s.shiftManual.trim() : `${p.day}${p.month}`;
+
+  const items = s.items
+    .filter(i => i.name)
+    .map(i => ({
+      name: i.name,
+      price: parseFloat(String(i.price).replace(',', '.')) || 0,
+      qty: parseInt(i.qty, 10) || 1
+    }));
+  const total = items.reduce((a, i) => a + i.price * i.qty, 0);
+  const money = total.toFixed(2);
+  const sep = '-'.repeat(W);
+  const dbl = '='.repeat(W);
+
+  const L = [dbl];
+  if (s.title.trim()) L.push(...wrap(s.title));
+  if (s.opType.trim()) L.push(...wrap(s.opType));
+  L.push(sep);
+  if (s.company.trim()) L.push(...wrap(s.company));
+  if (s.city.trim()) L.push(...wrap(s.city));
+  if (s.address.trim()) L.push(...wrap(s.address));
+  if (s.showInn && s.inn.trim()) L.push('ИНН: ' + s.inn.trim());
+  if (s.showSno && s.sno.trim()) L.push('СНО: ' + s.sno.trim());
+  if (s.showPlace) {
+    L.push('Место расчетов:');
+    L.push(...wrap(s.place.trim() || s.city));
+  }
+  L.push(sep);
+  for (const i of items) {
+    L.push(...wrap(i.name));
+    L.push(pair(`${i.qty} x ${i.price.toFixed(2)}`, `= ${(i.price * i.qty).toFixed(2)}`));
+  }
+  if (s.showVat && s.vat.trim()) L.push(...wrap(s.vat));
+  L.push(sep);
+  L.push(pair('ИТОГ', `= ${money}`));
+  L.push(pair(s.pay, `= ${money}`));
+  const given = parseFloat(String(s.cashGiven).replace(',', '.'));
+  if (s.pay === 'НАЛИЧНЫМИ' && given > 0 && given >= total) {
+    L.push(pair('ПОЛУЧЕНО', `= ${given.toFixed(2)}`));
+    L.push(pair('СДАЧА', `= ${(given - total).toFixed(2)}`));
+  }
+  L.push(sep);
+  L.push('Дата и время: ' + dateStr);
+  if (s.showCashier && s.cashier.trim()) L.push(...wrap('Кассир: ' + s.cashier.trim()));
+  if (s.showShift) L.push('Смена №: ' + shift);
+  L.push('Чек №: ' + number);
+  if (s.showSite && s.site.trim()) { L.push(sep, 'Сайт:', ...wrap(s.site)); }
+  L.push(sep, 'Не фискальный документ');
+  if (s.thanks.trim()) L.push(...wrap(s.thanks));
+
+  const auto = `${s.company}\nЧек №: ${number}\n` +
+    items.map(i => `Услуга: ${i.name}`).join('\n') +
+    `\nСумма: ${money} руб.\nДата: ${dateStr}`;
+  const qrText = s.qrCustom.trim() || auto;
+  return { L, qrText, dbl };
+}
+
+// ---------- картинка ----------
+function render(s, L, qrText, dbl) {
+  const S = 2;
+  const CELL = 12;                    // css-пикселей на символ
+  const PX = CELL * W * S;
+  const LH = parseFloat(s.lineH) * S;
+  const fontSize = parseFloat(s.fontSize) * S;
+  const cellW = PX / W;
+  const family = 'Roboto,"Segoe UI",Arial,sans-serif';
+
+  let qr = null, n = 0, cell = 0, qrPx = 0;
+  const quiet = 2;
+  if (s.qrOn && typeof qrcode !== 'undefined') {
+    qr = qrcode(0, 'M');
+    if (qrcode.stringToBytesFuncs && qrcode.stringToBytesFuncs['UTF-8']) {
+      qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
+    }
+    qr.addData(qrText);
+    qr.make();
+    n = qr.getModuleCount();
+    const maxPx = Math.min(parseFloat(s.qrSize) * S, PX);
+    cell = Math.max(2, Math.floor(maxPx / (n + quiet * 2)));
+    qrPx = (n + quiet * 2) * cell;
+  }
+
+  const top = 10 * S;
+  const height = Math.ceil(top + LH * L.length + (qr ? 12 * S + qrPx + 12 * S : 8 * S) + LH + 16 * S);
+  const c = document.createElement('canvas');
+  c.width = PX; c.height = height;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, PX, height);
+  ctx.fillStyle = '#000';
+  ctx.textBaseline = 'top';
+  ctx.font = `${s.bold ? 'bold ' : ''}${fontSize}px ${family}`;
+
+  function drawLine(text, yy) {
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (ch === ' ') continue;
+      const w = ctx.measureText(ch).width;
+      const k = Math.min(1, (cellW - 1) / w);
+      ctx.save();
+      ctx.translate(i * cellW + cellW / 2, yy);
+      ctx.scale(k, 1);
+      ctx.textAlign = 'center';
+      ctx.fillText(ch, 0, 0);
+      ctx.restore();
+    }
+  }
+
+  let y = top;
+  for (const line of L) { drawLine(line, y); y += LH; }
+  if (qr) {
+    y += 12 * S;
+    const x0 = Math.floor((PX - qrPx) / 2);
+    for (let r = 0; r < n; r++) {
+      for (let col = 0; col < n; col++) {
+        if (qr.isDark(r, col)) ctx.fillRect(x0 + (col + quiet) * cell, y + (r + quiet) * cell, cell, cell);
+      }
+    }
+    y += qrPx + 12 * S;
+  } else {
+    y += 8 * S;
+  }
+  drawLine(dbl, y);
+  return c;
+}
+
+let lastCanvas = null;
+
+$('make').addEventListener('click', async () => {
+  const s = collect();
+  if (!s.items.some(i => i.name)) { alert('Добавь хотя бы одну услугу'); return; }
+  if (s.qrOn && typeof qrcode === 'undefined') alert('QR не загрузился (нет интернета). Чек будет без QR.');
+  const btn = $('make');
+  btn.disabled = true; btn.textContent = 'Готовлю чек...';
+  try {
+    const now = s.timeMode === 'auto' ? await getNow() : new Date();
+    const { L, qrText, dbl } = buildReceipt(s, now);
+    lastCanvas = render(s, L, qrText, dbl);
+    $('img').src = lastCanvas.toDataURL('image/png');
+    $('out').style.display = 'block';
+    $('out').scrollIntoView({ behavior: 'smooth' });
+  } catch (e) {
+    alert('Ошибка: ' + e.message);
+  }
+  btn.disabled = false; btn.textContent = 'Создать чек';
+});
+
+$('dl').addEventListener('click', () => {
+  if (!lastCanvas) return;
+  const a = document.createElement('a');
+  a.href = lastCanvas.toDataURL('image/png');
+  a.download = 'check.png';
+  a.click();
+});
+
+$('share').addEventListener('click', () => {
+  if (!lastCanvas) return;
+  lastCanvas.toBlob(async b => {
+    const file = new File([b], 'check.png', { type: 'image/png' });
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file] });
+      } else {
+        alert('Этот браузер не умеет делиться файлами. Нажми «Скачать PNG» или зажми картинку и сохрани её в галерею, потом открой в Fun Print.');
+      }
+    } catch (e) { /* пользователь закрыл окно */ }
+  }, 'image/png');
+});
+
+load();
+</script>
+</body>
+</html>
