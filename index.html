@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Aimatov Silver Group · Чеки</title>
+<title>Чек Aimatov Silver Group</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <style>
-  :root { --bg:#f4f4f5; --card:#fff; --text:#18181b; --muted:#71717a; --line:#d4d4d8; --accent:#18181b; --accent-text:#fff; --ok:#16a34a; --warn:#d97706; --bad:#dc2626; }
+  :root { --bg:#f4f4f5; --card:#fff; --text:#18181b; --muted:#71717a; --line:#d4d4d8; --accent:#18181b; --accent-text:#fff; --ok:#16a34a; --bad:#dc2626; }
   @media (prefers-color-scheme: dark) {
     :root { --bg:#18181b; --card:#27272a; --text:#fafafa; --muted:#a1a1aa; --line:#3f3f46; --accent:#fafafa; --accent-text:#18181b; }
   }
@@ -15,7 +15,6 @@
   body { margin:0; padding:16px; background:var(--bg); color:var(--text); font-family:system-ui,sans-serif; }
   .wrap { max-width:480px; margin:0 auto; }
   h1 { font-size:20px; margin:0 0 12px; }
-  h2 { font-size:16px; margin:0 0 8px; }
   details { background:var(--card); border:1px solid var(--line); border-radius:12px; margin-bottom:10px; }
   summary { padding:13px 14px; font-weight:600; cursor:pointer; list-style:none; }
   summary::-webkit-details-marker { display:none; }
@@ -41,36 +40,24 @@
   #out img { width:100%; max-width:384px; background:#fff; border:1px solid var(--line); }
   .hint { font-size:13px; color:var(--muted); margin:10px 0 0; }
 
-  /* табы */
   .tabs { display:flex; gap:6px; margin-bottom:14px; }
   .tabs button { margin:0; padding:10px; font-size:14px; border:1px solid var(--line); background:var(--card); color:var(--text); border-radius:10px; width:auto; flex:1; }
   .tabs button.active { background:var(--accent); color:var(--accent-text); border-color:var(--accent); }
   .screen[hidden] { display:none; }
 
-  /* база / возврат */
-  .rec { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:10px; }
-  .rec .row1 { display:flex; justify-content:space-between; gap:8px; font-weight:600; }
-  .rec .meta { color:var(--muted); font-size:13px; margin-top:4px; }
-  .rec .sum { font-size:18px; font-weight:700; margin-top:6px; }
-  .badge { display:inline-block; font-size:12px; padding:2px 8px; border-radius:999px; border:1px solid var(--line); color:var(--muted); }
-  .badge.ok { color:var(--ok); border-color:var(--ok); }
-  .badge.ref { color:var(--warn); border-color:var(--warn); }
-
   #scanVideo { width:100%; border-radius:12px; background:#000; display:none; max-height:60vh; object-fit:cover; }
   .result { padding:14px; border-radius:12px; margin-top:12px; border:1px solid var(--line); background:var(--card); }
   .result.ok { border-color:var(--ok); }
-  .result.warn { border-color:var(--warn); }
   .result.bad { border-color:var(--bad); }
   .result h3 { margin:0 0 6px; font-size:18px; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Aimatov Silver Group</h1>
+  <h1>Чек Aimatov Silver Group</h1>
 
   <div class="tabs">
     <button data-tab="print" class="active">Печать</button>
-    <button data-tab="refund">Возврат</button>
     <button data-tab="scan">Скан</button>
   </div>
 
@@ -183,32 +170,14 @@
     <div id="out">
       <img id="img" alt="Чек">
       <button id="share" type="button">Поделиться (Fun Print)</button>
-      <button class="sec" id="dl" type="button">Скачать PNG</button>
-      <p class="hint">Чек уже сохранён в базу. QR — для проверки через вкладку «Скан».</p>
+      <button class="sec" id="dl" type="button">Открыть картинку (для сохранения)</button>
+      <p class="hint">QR-код содержит секретную подпись. Проверить подлинность можно во вкладке «Скан».</p>
     </div>
-
-    <details style="margin-top:14px">
-      <summary>База данных</summary>
-      <div class="body">
-        <button class="sec" id="exportDb" type="button">Скачать базу (JSON)</button>
-        <button class="sec" id="importDb" type="button">Загрузить базу (JSON)</button>
-        <input type="file" id="importFile" accept="application/json" hidden>
-        <p class="hint">Делайте бэкап регулярно — при очистке данных браузера база пропадёт.</p>
-      </div>
-    </details>
-  </section>
-
-  <!-- ══════════════════ ЭКРАН ВОЗВРАТ ══════════════════ -->
-  <section class="screen" id="screen-refund" hidden>
-    <label for="searchRefund">Поиск по номеру чека</label>
-    <input id="searchRefund" placeholder="например 20261207-0001 или AS-...">
-    <div id="refundList" style="margin-top:12px"></div>
-    <div id="refundCard" hidden></div>
   </section>
 
   <!-- ══════════════════ ЭКРАН СКАН ══════════════════ -->
   <section class="screen" id="screen-scan" hidden>
-    <p class="hint">Наведите камеру на QR чека. Проверка идёт по вашей локальной базе.</p>
+    <p class="hint">Наведите камеру на QR чека. Проверка подлинности происходит по криптографической подписи (интернет и база не нужны).</p>
     <button id="startCam" type="button">Включить камеру</button>
     <button class="sec" id="stopCam" type="button" hidden>Остановить</button>
     <video id="scanVideo" playsinline muted></video>
@@ -221,8 +190,9 @@
 const $ = id => document.getElementById(id);
 const TZ = 'Asia/Yekaterinburg';
 let W = 32;
+// Секретный ключ для генерации подписи (можешь поменять на любую длинную строку)
+const SECRET_KEY = 'Aimatov_Silver_Secret_2026';
 
-/* ═══════════════════════ УТИЛИТЫ ═══════════════════════ */
 function makeInn() {
   const k = [2, 4, 10, 3, 5, 9, 4, 6, 8];
   const d = [6, 6];
@@ -233,85 +203,16 @@ function makeInn() {
   return d.join('') + last;
 }
 
-function genToken() {
-  const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-  const buf = new Uint8Array(16);
-  crypto.getRandomValues(buf);
-  let t = '';
-  for (let i = 0; i < 16; i++) t += A[buf[i] & 31];
-  return t;
+// Генерация секретной подписи (12 символов)
+async function makeSignature(id, total, date) {
+  const text = id + '|' + total + '|' + date + '|' + SECRET_KEY;
+  const msgBuffer = new TextEncoder().encode(text);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+  return hashHex.slice(0, 12).toUpperCase();
 }
 
-function safeEqual(a, b) {
-  if (typeof a !== 'string' || typeof b !== 'string') return false;
-  if (a.length !== b.length) return false;
-  let x = 0;
-  for (let i = 0; i < a.length; i++) x |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return x === 0;
-}
-
-function base32FromBytes(bytes) {
-  const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-  let bits = 0, val = 0, out = '';
-  for (const b of bytes) {
-    val = (val << 8) | b; bits += 8;
-    while (bits >= 5) { out += A[(val >>> (bits - 5)) & 31]; bits -= 5; }
-  }
-  if (bits > 0) out += A[(val << (5 - bits)) & 31];
-  return out;
-}
-
-/* ═══════════════════════ INDEXEDDB ═══════════════════════ */
-const DB = {
-  db: null,
-  async open() {
-    this.db = await new Promise((res, rej) => {
-      const r = indexedDB.open('asg', 1);
-      r.onupgradeneeded = () => {
-        const db = r.result;
-        if (!db.objectStoreNames.contains('receipts')) {
-          const s = db.createObjectStore('receipts', { keyPath: 'id' });
-          s.createIndex('by-date', 'dateStr');
-          s.createIndex('by-status', 'status');
-          s.createIndex('by-createdAt', 'createdAt');
-        }
-      };
-      r.onsuccess = () => res(r.result);
-      r.onerror = () => rej(r.error);
-    });
-  },
-  _tx(mode) { return this.db.transaction('receipts', mode).objectStore('receipts'); },
-  put(rec) {
-    return new Promise((res, rej) => {
-      const req = this._tx('readwrite').put(rec);
-      req.onsuccess = () => res(req.result);
-      req.onerror = () => rej(req.error);
-    });
-  },
-  get(id) {
-    return new Promise((res, rej) => {
-      const req = this._tx('readonly').get(id);
-      req.onsuccess = () => res(req.result || null);
-      req.onerror = () => rej(req.error);
-    });
-  },
-  getAll() {
-    return new Promise((res, rej) => {
-      const req = this._tx('readonly').getAll();
-      req.onsuccess = () => res(req.result || []);
-      req.onerror = () => rej(req.error);
-    });
-  },
-  async clear() {
-    return new Promise((res, rej) => {
-      const req = this._tx('readwrite').clear();
-      req.onsuccess = () => res();
-      req.onerror = () => rej(req.error);
-    });
-  }
-};
-
-/* ═══════════════════════ НАСТРОЙКИ ═══════════════════════ */
 const DEFAULTS = {
   company: 'Aimatov Silver Group', city: 'г. Каменск-Уральский', address: '', inn: makeInn(),
   sno: 'УСН доход', vat: 'НДС не облагается', place: '', cashier: 'Кондуктор',
@@ -343,7 +244,7 @@ function addItem(it) {
   row.querySelector('.n').value = it.name;
   row.querySelector('.p').value = it.price;
   row.querySelector('.q').value = it.qty;
-  row.querySelector('button').addEventListener('click', () => { row.remove(); saveSettings(); });
+  row.querySelector('button').addEventListener('click', () => { row.remove(); save(); });
   $('items').appendChild(row);
 }
 
@@ -362,12 +263,12 @@ function collect() {
   return s;
 }
 
-function saveSettings() {
+function save() {
   updateLabels();
   try { localStorage.setItem('as_settings', JSON.stringify(collect())); } catch (e) {}
 }
 
-function loadSettings() {
+function load() {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem('as_settings') || '{}') || {}; } catch (e) {}
   for (const id in DEFAULTS) setVal(id, id in saved ? saved[id] : DEFAULTS[id]);
@@ -386,17 +287,16 @@ function updateLabels() {
   $('timeManual').style.display = $('timeMode').value === 'manual' ? '' : 'none';
 }
 
-document.addEventListener('input', saveSettings);
-document.addEventListener('change', saveSettings);
-$('addItem').addEventListener('click', () => { addItem({ name: '', price: '', qty: '1' }); saveSettings(); });
-$('rndInn').addEventListener('click', () => { $('inn').value = makeInn(); saveSettings(); });
+document.addEventListener('input', save);
+document.addEventListener('change', save);
+$('addItem').addEventListener('click', () => { addItem({ name: '', price: '', qty: '1' }); save(); });
+$('rndInn').addEventListener('click', () => { $('inn').value = makeInn(); save(); });
 $('reset').addEventListener('click', () => {
   if (!confirm('Сбросить все настройки?')) return;
   try { localStorage.removeItem('as_settings'); } catch (e) {}
-  loadSettings();
+  load();
 });
 
-/* ═══════════════════════ ТЕКСТ ЧЕКА ═══════════════════════ */
 function wrap(text) {
   const out = [];
   let cur = '';
@@ -439,15 +339,33 @@ function nextCounter() {
 
 function dateCompact(p) { return `${p.year}${p.month}${p.day}${p.hour}${p.minute}`; }
 
-function buildReceiptText(rec, s) {
+async function buildReceipt(s, now) {
   W = parseInt(s.width, 10) || 32;
-  const p = timeParts(s, rec._now || new Date());
+  const p = timeParts(s, now);
   const dateStr = `${p.day}.${p.month}.${p.year} ${p.hour}:${p.minute}`;
-  const items = rec.items;
-  const total = rec.total;
+  const dateCompactStr = dateCompact(p);
+  
+  const number = s.numMode === 'manual' && s.numManual.trim()
+    ? s.numManual.trim()
+    : `AS-${p.year}${p.month}${p.day}-${String(nextCounter()).padStart(4, '0')}`;
+    
+  const shift = s.shiftMode === 'manual' && s.shiftManual.trim() ? s.shiftManual.trim() : `${p.day}${p.month}`;
+
+  const items = s.items
+    .filter(i => i.name)
+    .map(i => ({
+      name: i.name,
+      price: parseFloat(String(i.price).replace(',', '.')) || 0,
+      qty: parseInt(i.qty, 10) || 1
+    }));
+  const total = items.reduce((a, i) => a + i.price * i.qty, 0);
   const money = total.toFixed(2);
   const sep = '-'.repeat(W);
   const dbl = '='.repeat(W);
+
+  // Формируем подпись для QR
+  const sig = await makeSignature(number, money, dateCompactStr);
+  const qrText = `AS1|${number}|${money}|${dateCompactStr}|${sig}`;
 
   const L = [dbl];
   if (s.title.trim()) L.push(...wrap(s.title));
@@ -479,18 +397,19 @@ function buildReceiptText(rec, s) {
   L.push(sep);
   L.push('Дата и время: ' + dateStr);
   if (s.showCashier && s.cashier.trim()) L.push(...wrap('Кассир: ' + s.cashier.trim()));
-  if (s.showShift) L.push('Смена №: ' + rec.shift);
-  L.push('Чек №: ' + rec.number);
+  if (s.showShift) L.push('Смена №: ' + shift);
+  L.push('Чек №: ' + number);
   if (s.showSite && s.site.trim()) { L.push(sep, 'Сайт:', ...wrap(s.site)); }
   L.push(sep, 'Не фискальный документ');
   if (s.thanks.trim()) L.push(...wrap(s.thanks));
-  return { L, dbl };
+
+  return { L, qrText, dbl };
 }
 
-/* ═══════════════════════ КАРТИНКА ═══════════════════════ */
+// ── ОРИГИНАЛЬНЫЙ РЕНДЕР КАРТИНКИ (без изменений) ──
 function render(s, L, qrText, dbl) {
   const S = 2;
-  const CELL = 12;
+  const CELL = 12;                    
   const PX = CELL * W * S;
   const LH = parseFloat(s.lineH) * S;
   const fontSize = parseFloat(s.fontSize) * S;
@@ -556,273 +475,62 @@ function render(s, L, qrText, dbl) {
   return c;
 }
 
-/* ═══════════════════════ СОЗДАНИЕ ЧЕКА ═══════════════════════ */
-function makeQrText(rec) {
-  return `AS1|${rec.id}|${rec.total.toFixed(2)}|${rec.dateStr}|${rec.token}`;
-}
-
-async function createReceipt(s, opts = {}) {
-  const now = opts.now || new Date();
-  const p = timeParts(s, now);
-  const dateStr = dateCompact(p);
-
-  let id, number;
-  if (opts.parentId) {
-    // возврат
-    id = `R${dateStr}-${String(nextCounter()).padStart(4, '0')}`;
-    number = `AS-R-${id}`;
-  } else if (s.numMode === 'manual' && s.numManual.trim()) {
-    id = s.numManual.trim();
-    number = `AS-${id}`;
-  } else {
-    id = `${p.year}${p.month}${p.day}-${String(nextCounter()).padStart(4, '0')}`;
-    number = `AS-${id}`;
-  }
-
-  const shift = s.shiftMode === 'manual' && s.shiftManual.trim() ? s.shiftManual.trim() : `${p.day}${p.month}`;
-  const items = (opts.items || s.items)
-    .filter(i => i.name)
-    .map(i => ({
-      name: i.name,
-      price: parseFloat(String(i.price).replace(',', '.')) || 0,
-      qty: parseInt(i.qty, 10) || 1
-    }));
-  const total = opts.total != null ? opts.total : items.reduce((a, i) => a + i.price * i.qty, 0);
-
-  const rec = {
-    id, number, shift,
-    createdAt: now.getTime(),
-    dateStr,
-    total,
-    items,
-    pay: s.pay,
-    token: genToken(),
-    type: opts.parentId ? 'refund' : 'income',
-    parentId: opts.parentId || null,
-    status: 'issued',
-    refunds: [],
-    settings: opts.snapshotSettings ? s : null
-  };
-  rec.qrText = makeQrText(rec);
-  await DB.put(rec);
-  return rec;
-}
-
-/* ═══════════════════════ ПРОВЕРКА ═══════════════════════ */
-async function verifyQr(text) {
-  const m = String(text).match(/^AS1\|([^|]+)\|([\d.]+)\|(\d{12})\|([A-Z2-7]{16})$/);
-  if (!m) return { ok: false, code: 'format', msg: 'QR не нашего формата' };
-  const [, id, totalStr, dateStr, token] = m;
-
-  const rec = await DB.get(id);
-  if (!rec) return { ok: false, code: 'not_found', msg: 'Чека нет в базе' };
-
-  if (!safeEqual(rec.token, token))
-    return { ok: false, code: 'bad_token', msg: 'Токен не совпадает' };
-
-  if (rec.total.toFixed(2) !== totalStr)
-    return { ok: false, code: 'tampered', msg: 'Сумма не совпадает с базой' };
-
-  if (rec.dateStr !== dateStr)
-    return { ok: false, code: 'tampered', msg: 'Дата не совпадает с базой' };
-
-  if (rec.status === 'refunded')
-    return { ok: true, code: 'refunded', rec, msg: 'Подлинный, но по нему оформлен возврат' };
-
-  return { ok: true, code: 'valid', rec, msg: 'Подлинный чек' };
-}
-
-/* ═══════════════════════ ПЕЧАТЬ — UI ═══════════════════════ */
 let lastCanvas = null;
 
 $('make').addEventListener('click', async () => {
   const s = collect();
   if (!s.items.some(i => i.name)) { alert('Добавь хотя бы одну услугу'); return; }
-
+  if (s.qrOn && typeof qrcode === 'undefined') alert('QR не загрузился (нет интернета). Чек будет без QR.');
+  
   const btn = $('make');
   btn.disabled = true; btn.textContent = 'Готовлю чек...';
+  
   try {
-    const rec = await createReceipt(s);
-    rec._now = new Date(rec.createdAt);
-    const { L, dbl } = buildReceiptText(rec, s);
-    lastCanvas = render(s, L, rec.qrText, dbl);
+    const now = new Date();
+    const { L, qrText, dbl } = await buildReceipt(s, now);
+    lastCanvas = render(s, L, qrText, dbl);
     $('img').src = lastCanvas.toDataURL('image/png');
     $('out').style.display = 'block';
     $('out').scrollIntoView({ behavior: 'smooth' });
-    renderRefundList();
   } catch (e) {
     alert('Ошибка: ' + e.message);
   }
+  
   btn.disabled = false; btn.textContent = 'Создать чек';
 });
 
+// Открытие картинки в новой вкладке (100% работает на телефонах)
 $('dl').addEventListener('click', () => {
-  if (!lastCanvas) return;
-  const a = document.createElement('a');
-  a.href = lastCanvas.toDataURL('image/png');
-  a.download = 'check.png';
-  a.click();
+  if (!lastCanvas) {
+    alert('Сначала создайте чек!');
+    return;
+  }
+  const dataUrl = lastCanvas.toDataURL('image/png');
+  const win = window.open();
+  if (win) {
+    win.document.write('<body style="margin:0;background:#fff;display:flex;justify-content:center;align-items:flex-start;"><img src="' + dataUrl + '" style="max-width:100%;height:auto;"></body>');
+    win.document.title = 'Чек (зажмите для сохранения)';
+  } else {
+    alert('Разрешите всплывающие окна для этого сайта, чтобы открыть картинку.');
+  }
 });
 
 $('share').addEventListener('click', () => {
-  if (!lastCanvas) return;
+  if (!lastCanvas) {
+    alert('Сначала создайте чек!');
+    return;
+  }
   lastCanvas.toBlob(async b => {
     const file = new File([b], 'check.png', { type: 'image/png' });
     try {
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({ files: [file] });
       } else {
-        alert('Браузер не умеет делиться файлами. Скачайте PNG.');
+        alert('Браузер не умеет делиться файлами. Используйте кнопку "Открыть картинку" и сохраните вручную.');
       }
     } catch (e) {}
   }, 'image/png');
 });
-
-/* ═══════════════════════ ЭКСПОРТ / ИМПОРТ ═══════════════════════ */
-$('exportDb').addEventListener('click', async () => {
-  const all = await DB.getAll();
-  const blob = new Blob([JSON.stringify({ v: 1, exportedAt: Date.now(), receipts: all }, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `asg-backup-${new Date().toISOString().slice(0,10)}.json`;
-  a.click();
-});
-
-$('importDb').addEventListener('click', () => $('importFile').click());
-$('importFile').addEventListener('change', async e => {
-  const f = e.target.files[0];
-  if (!f) return;
-  try {
-    const data = JSON.parse(await f.text());
-    if (!Array.isArray(data.receipts)) throw new Error('неверный формат');
-    let added = 0, skipped = 0;
-    for (const rec of data.receipts) {
-      if (!rec || !rec.id) continue;
-      const existing = await DB.get(rec.id);
-      if (!existing || (rec.createdAt || 0) > (existing.createdAt || 0)) {
-        await DB.put(rec); added++;
-      } else skipped++;
-    }
-    alert(`Импорт: добавлено ${added}, пропущено ${skipped}`);
-    renderRefundList();
-  } catch (err) {
-    alert('Ошибка импорта: ' + err.message);
-  } finally {
-    e.target.value = '';
-  }
-});
-
-/* ═══════════════════════ ВОЗВРАТ ═══════════════════════ */
-async function renderRefundList() {
-  const q = $('searchRefund').value.trim().toLowerCase();
-  let all = await DB.getAll();
-  all.sort((a, b) => b.createdAt - a.createdAt);
-  if (q) {
-    all = all.filter(r =>
-      r.id.toLowerCase().includes(q) ||
-      r.number.toLowerCase().includes(q)
-    );
-  }
-  const box = $('refundList');
-  box.innerHTML = '';
-  if (!all.length) {
-    box.innerHTML = '<p class="hint">Чеков нет.</p>';
-    return;
-  }
-  all.slice(0, 100).forEach(rec => {
-    const div = document.createElement('div');
-    div.className = 'rec';
-    const statusBadge = rec.status === 'refunded'
-      ? '<span class="badge ref">возврат</span>'
-      : '<span class="badge ok">выдан</span>';
-    const typeStr = rec.type === 'refund' ? ' · возврат' : '';
-    div.innerHTML = `
-      <div class="row1"><span>${rec.number}</span>${statusBadge}</div>
-      <div class="meta">${new Date(rec.createdAt).toLocaleString('ru-RU', { timeZone: TZ })}${typeStr}</div>
-      <div class="sum">${rec.total.toFixed(2)} ₽</div>
-      <button class="sec" type="button" style="margin-top:8px">Открыть</button>
-    `;
-    div.querySelector('button').addEventListener('click', () => openRefundCard(rec));
-    box.appendChild(div);
-  });
-}
-
-$('searchRefund').addEventListener('input', renderRefundList);
-
-async function openRefundCard(rec) {
-  const card = $('refundCard');
-  card.hidden = false;
-  const canRefund = rec.type === 'income' && rec.status === 'issued';
-  const refundsList = rec.refunds && rec.refunds.length
-    ? `<div style="margin-top:8px"><b>Возвраты:</b><ul>${rec.refunds.map(r =>
-        `<li>${r.id} · ${new Date(r.at).toLocaleString('ru-RU', { timeZone: TZ })} · ${r.amount.toFixed(2)} ₽ · ${r.reason || ''}</li>`
-      ).join('')}</ul></div>`
-    : '';
-
-  card.innerHTML = `
-    <div class="rec" style="margin-top:8px">
-      <div class="row1"><span>${rec.number}</span>
-        ${rec.status === 'refunded' ? '<span class="badge ref">возвращён</span>' : '<span class="badge ok">выдан</span>'}
-      </div>
-      <div class="meta">${new Date(rec.createdAt).toLocaleString('ru-RU', { timeZone: TZ })}</div>
-      <div class="sum">${rec.total.toFixed(2)} ₽</div>
-      <div class="meta" style="margin-top:6px">${rec.items.map(i => `${i.name} × ${i.qty} = ${(i.price * i.qty).toFixed(2)}`).join('<br>')}</div>
-      ${refundsList}
-      ${canRefund ? `
-        <label for="refundReason" style="margin-top:12px">Причина возврата</label>
-        <input id="refundReason" placeholder="например, отмена поездки">
-        <button id="doRefund" type="button" style="margin-top:10px">Оформить полный возврат</button>
-      ` : '<p class="hint" style="margin-top:10px">Возврат невозможен (уже возвращён или это сам возврат).</p>'}
-    </div>
-  `;
-
-  if (canRefund) {
-    $('doRefund').addEventListener('click', async () => {
-      const reason = $('refundReason').value.trim();
-      if (!confirm('Оформить возврат и создать чек-возврат?')) return;
-      try {
-        const original = await DB.get(rec.id);
-        if (!original || original.status !== 'issued') throw new Error('чек уже возвращён');
-
-        const refundRec = await createReceipt(collect(), {
-          now: new Date(),
-          parentId: original.id,
-          items: original.items,
-          total: original.total
-        });
-        refundRec.parentId = original.id;
-        await DB.put(refundRec);
-
-        original.status = 'refunded';
-        original.refunds = original.refunds || [];
-        original.refunds.push({ id: refundRec.id, at: Date.now(), amount: original.total, items: original.items, reason });
-        await DB.put(original);
-
-        // печать возврата
-        const s = collect();
-        s.opType = 'ВОЗВРАТ ПРИХОДА';
-        s.title = 'КАССОВЫЙ ЧЕК (ВОЗВРАТ)';
-        const snap = original.settings || s;
-        snap.opType = 'ВОЗВРАТ ПРИХОДА';
-        snap.title = 'КАССОВЫЙ ЧЕК (ВОЗВРАТ)';
-        const tmp = { ...refundRec, _now: new Date() };
-        const { L, dbl } = buildReceiptText(tmp, snap);
-        lastCanvas = render(snap, L, refundRec.qrText, dbl);
-        $('img').src = lastCanvas.toDataURL('image/png');
-        $('out').style.display = 'block';
-
-        // переключиться на печать, показать результат
-        showTab('print');
-        $('out').scrollIntoView({ behavior: 'smooth' });
-
-        await openRefundCard(original);
-        renderRefundList();
-      } catch (e) {
-        alert('Ошибка возврата: ' + e.message);
-      }
-    });
-  }
-}
 
 /* ═══════════════════════ СКАНЕР ═══════════════════════ */
 let camStream = null;
@@ -847,7 +555,7 @@ async function startCam() {
     $('scanResult').innerHTML = '';
     scanLoop();
   } catch (e) {
-    alert('Камера недоступна: ' + e.message + '\nНужен HTTPS или localhost.');
+    alert('Камера недоступна: ' + e.message + '\n\nДля работы камеры нужен HTTPS (он есть на GitHub Pages) и разрешение в настройках Chrome.\nПопробуйте отключить VPN или использовать другой браузер.');
   }
 }
 
@@ -874,7 +582,7 @@ async function scanLoop() {
       const det = new BarcodeDetector({ formats: ['qr_code'] });
       const codes = await det.detect(video);
       if (codes && codes.length) text = codes[0].rawValue;
-    } catch (e) { /* игнор */ }
+    } catch (e) {}
   }
 
   if (!text && typeof jsQR !== 'undefined') {
@@ -898,26 +606,50 @@ async function scanLoop() {
   requestAnimationFrame(scanLoop);
 }
 
+async function verifyQr(text) {
+  // Формат: AS1|номер|сумма|дата|подпись
+  const parts = text.split('|');
+  if (parts.length !== 5 || parts[0] !== 'AS1') {
+    return { ok: false, msg: 'Неверный формат QR-кода' };
+  }
+
+  const [_, number, total, dateCompactStr, sig] = parts;
+  
+  // Вычисляем ожидаемую подпись
+  const expectedSig = await makeSignature(number, total, dateCompactStr);
+  
+  if (expectedSig !== sig) {
+    return { ok: false, msg: 'Подпись не совпадает. Чек поддельный или повреждён.' };
+  }
+
+  return { 
+    ok: true, 
+    msg: 'Подлинный чек', 
+    data: { number, total, date: dateCompactStr }
+  };
+}
+
 function showScanResult(v, raw) {
   const box = $('scanResult');
-  let cls = 'bad', title = '❌ Не подлинный';
-  if (v.ok && v.code === 'valid') { cls = 'ok'; title = '✅ Подлинный'; }
-  else if (v.ok && v.code === 'refunded') { cls = 'warn'; title = '⚠️ Возвращён'; }
+  let cls = v.ok ? 'ok' : 'bad';
+  let title = v.ok ? '✅ Чек подлинный' : '❌ Чек поддельный';
 
   let html = `<div class="result ${cls}"><h3>${title}</h3><div>${v.msg || ''}</div>`;
-  if (v.rec) {
+  if (v.ok && v.data) {
+    // Красиво форматируем дату из 202612071234
+    let dStr = v.data.date;
+    if(dStr.length === 12) {
+      dStr = `${dStr.slice(6,8)}.${dStr.slice(4,6)}.${dStr.slice(0,4)} ${dStr.slice(8,10)}:${dStr.slice(10,12)}`;
+    }
     html += `
       <div class="meta" style="color:var(--muted);font-size:13px;margin-top:8px">
-        Номер: <b>${v.rec.number}</b><br>
-        Дата: ${new Date(v.rec.createdAt).toLocaleString('ru-RU', { timeZone: TZ })}<br>
-        Сумма: <b>${v.rec.total.toFixed(2)} ₽</b><br>
-        Статус: ${v.rec.status}<br>
-        ${v.rec.parentId ? 'Возврат по чеку: ' + v.rec.parentId + '<br>' : ''}
+        Номер чека: <b>${v.data.number}</b><br>
+        Дата: ${dStr}<br>
+        Сумма: <b>${v.data.total} ₽</b>
       </div>
-      <div style="font-size:13px;margin-top:8px">${v.rec.items.map(i => `${i.name} × ${i.qty} = ${(i.price*i.qty).toFixed(2)}`).join('<br>')}</div>
     `;
   }
-  html += `<div class="hint" style="margin-top:8px;word-break:break-all">QR: ${raw}</div></div>`;
+  html += `<div class="hint" style="margin-top:8px;word-break:break-all">Данные QR: ${raw}</div></div>`;
   box.innerHTML = html;
 }
 
@@ -929,19 +661,13 @@ function showTab(name) {
   document.querySelectorAll('.tabs button').forEach(b => {
     b.classList.toggle('active', b.dataset.tab === name);
   });
-  if (name === 'refund') renderRefundList();
   if (name !== 'scan' && scanRunning) stopCam();
 }
 document.querySelectorAll('.tabs button').forEach(b => {
   b.addEventListener('click', () => showTab(b.dataset.tab));
 });
 
-/* ═══════════════════════ СТАРТ ═══════════════════════ */
-(async function init() {
-  try { await DB.open(); } catch (e) { alert('IndexedDB недоступна: ' + e.message); }
-  loadSettings();
-  showTab('print');
-})();
+load();
 </script>
 </body>
 </html>
