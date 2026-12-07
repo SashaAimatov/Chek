@@ -128,7 +128,7 @@
         <input id="shiftManual" placeholder="свой номер смены" style="margin-top:6px">
 
         <label for="timeMode">Дата и время</label>
-        <select id="timeMode"><option value="auto">Сейчас (Екатеринбург)</option><option value="manual">Вручную</option></select>
+        <select id="timeMode"><option value="auto">Из интернета (Екатеринбург)</option><option value="manual">Вручную</option></select>
         <input id="timeManual" type="datetime-local" style="margin-top:6px">
       </div>
     </details>
@@ -142,7 +142,9 @@
         <label class="chk"><input type="checkbox" id="showCashier"> Кассир</label>
         <label class="chk"><input type="checkbox" id="showShift"> Смена</label>
         <label class="chk"><input type="checkbox" id="showSite"> Сайт</label>
-        <label class="chk"><input type="checkbox" id="qrOn" checked> QR-код</label>
+        <label class="chk"><input type="checkbox" id="qrOn"> QR-код</label>
+        <label for="qrCustom">Текст в QR (пусто = автоматически с подписью)</label>
+        <textarea id="qrCustom"></textarea>
       </div>
     </details>
 
@@ -160,8 +162,8 @@
         <input type="range" id="lineH" min="18" max="36" step="1">
         <label for="qrSize">Размер QR: <span id="qsV"></span></label>
         <input type="range" id="qrSize" min="120" max="300" step="10">
-        <label class="chk"><input type="checkbox" id="bold" checked> Жирный шрифт</label>
-        <button class="sec" id="reset" type="button">Сбросить настройки</button>
+        <label class="chk"><input type="checkbox" id="bold"> Жирный шрифт</label>
+        <button class="sec" id="reset" type="button">Сбросить все настройки</button>
       </div>
     </details>
 
@@ -169,15 +171,15 @@
 
     <div id="out">
       <img id="img" alt="Чек">
-      <button id="share" type="button">Поделиться (Fun Print)</button>
-      <button class="sec" id="dl" type="button">Открыть картинку (для сохранения)</button>
-      <p class="hint">QR-код содержит секретную подпись. Проверить подлинность можно во вкладке «Скан».</p>
+      <button id="share" type="button">Поделиться (отправить в Fun Print)</button>
+      <button class="sec" id="dl" type="button">Скачать PNG</button>
+      <p class="hint">Системная печать Android не видит Fun Print, поэтому чек отправляется картинкой: «Поделиться» и выбрать Fun Print, либо скачать PNG и открыть его в Fun Print. Ещё можно зажать картинку и сохранить в галерею.</p>
     </div>
   </section>
 
   <!-- ══════════════════ ЭКРАН СКАН ══════════════════ -->
   <section class="screen" id="screen-scan" hidden>
-    <p class="hint">Наведите камеру на QR чека. Проверка подлинности происходит по криптографической подписи (интернет и база не нужны).</p>
+    <p class="hint">Наведите камеру на QR чека. Проверка идет по секретной подписи (интернет не нужен).</p>
     <button id="startCam" type="button">Включить камеру</button>
     <button class="sec" id="stopCam" type="button" hidden>Остановить</button>
     <video id="scanVideo" playsinline muted></video>
@@ -190,8 +192,7 @@
 const $ = id => document.getElementById(id);
 const TZ = 'Asia/Yekaterinburg';
 let W = 32;
-// Секретный ключ для генерации подписи (можешь поменять на любую длинную строку)
-const SECRET_KEY = 'Aimatov_Silver_Secret_2026';
+const SECRET_KEY = 'Aimatov_Silver_Secret_2026'; // Секретный ключ
 
 function makeInn() {
   const k = [2, 4, 10, 3, 5, 9, 4, 6, 8];
@@ -203,14 +204,15 @@ function makeInn() {
   return d.join('') + last;
 }
 
-// Генерация секретной подписи (12 символов)
-async function makeSignature(id, total, date) {
+// ПРОСТАЯ И БЫСТРАЯ функция подписи (без async/await)
+function makeSignature(id, total, date) {
   const text = id + '|' + total + '|' + date + '|' + SECRET_KEY;
-  const msgBuffer = new TextEncoder().encode(text);
-  const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
-  const hashArray = Array.from(new Uint8Array(hashBuffer));
-  const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-  return hashHex.slice(0, 12).toUpperCase();
+  let hash = 0;
+  for (let i = 0; i < text.length; i++) {
+    hash = ((hash << 5) - hash) + text.charCodeAt(i);
+    hash |= 0; 
+  }
+  return Math.abs(hash).toString(16).toUpperCase().padStart(8, '0').slice(0, 8);
 }
 
 const DEFAULTS = {
@@ -218,7 +220,7 @@ const DEFAULTS = {
   sno: 'УСН доход', vat: 'НДС не облагается', place: '', cashier: 'Кондуктор',
   title: 'КАССОВЫЙ ЧЕК', opType: 'ПРИХОД', thanks: 'Спасибо!', site: 'aimatov-silver.example',
   pay: 'БЕЗНАЛИЧНЫМИ', cashGiven: '', numMode: 'auto', numManual: '', shiftMode: 'auto', shiftManual: '',
-  timeMode: 'auto', timeManual: '', fontSize: '15', lineH: '26', width: '32',
+  timeMode: 'auto', timeManual: '', qrCustom: '', qrSize: '220', fontSize: '15', lineH: '26', width: '32',
   showInn: true, showSno: true, showVat: true, showPlace: true, showCashier: true, showShift: true,
   showSite: true, qrOn: true, bold: true
 };
@@ -297,6 +299,7 @@ $('reset').addEventListener('click', () => {
   load();
 });
 
+// ---------- текст чека ----------
 function wrap(text) {
   const out = [];
   let cur = '';
@@ -315,6 +318,17 @@ function wrap(text) {
   return out;
 }
 const pair = (l, r) => l + ' '.repeat(Math.max(1, W - l.length - r.length)) + r;
+
+async function getNow() {
+  try {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 2500);
+    const r = await fetch('https://worldtimeapi.org/api/timezone/' + TZ, { signal: ctl.signal });
+    clearTimeout(t);
+    const j = await r.json();
+    return new Date(j.utc_datetime);
+  } catch (e) { return new Date(); }
+}
 
 function timeParts(s, now) {
   if (s.timeMode === 'manual') {
@@ -337,13 +351,11 @@ function nextCounter() {
   return n;
 }
 
-function dateCompact(p) { return `${p.year}${p.month}${p.day}${p.hour}${p.minute}`; }
-
-async function buildReceipt(s, now) {
+function buildReceipt(s, now) {
   W = parseInt(s.width, 10) || 32;
   const p = timeParts(s, now);
   const dateStr = `${p.day}.${p.month}.${p.year} ${p.hour}:${p.minute}`;
-  const dateCompactStr = dateCompact(p);
+  const dateCompactStr = `${p.year}${p.month}${p.day}${p.hour}${p.minute}`;
   
   const number = s.numMode === 'manual' && s.numManual.trim()
     ? s.numManual.trim()
@@ -363,9 +375,9 @@ async function buildReceipt(s, now) {
   const sep = '-'.repeat(W);
   const dbl = '='.repeat(W);
 
-  // Формируем подпись для QR
-  const sig = await makeSignature(number, money, dateCompactStr);
-  const qrText = `AS1|${number}|${money}|${dateCompactStr}|${sig}`;
+  // Секретная подпись
+  const sig = makeSignature(number, money, dateCompactStr);
+  const autoQr = `AS1|${number}|${money}|${dateCompactStr}|${sig}`;
 
   const L = [dbl];
   if (s.title.trim()) L.push(...wrap(s.title));
@@ -403,10 +415,11 @@ async function buildReceipt(s, now) {
   L.push(sep, 'Не фискальный документ');
   if (s.thanks.trim()) L.push(...wrap(s.thanks));
 
+  const qrText = s.qrCustom.trim() || autoQr;
   return { L, qrText, dbl };
 }
 
-// ── ОРИГИНАЛЬНЫЙ РЕНДЕР КАРТИНКИ (без изменений) ──
+// ---------- картинка ----------
 function render(s, L, qrText, dbl) {
   const S = 2;
   const CELL = 12;                    
@@ -486,8 +499,8 @@ $('make').addEventListener('click', async () => {
   btn.disabled = true; btn.textContent = 'Готовлю чек...';
   
   try {
-    const now = new Date();
-    const { L, qrText, dbl } = await buildReceipt(s, now);
+    const now = s.timeMode === 'auto' ? await getNow() : new Date();
+    const { L, qrText, dbl } = buildReceipt(s, now);
     lastCanvas = render(s, L, qrText, dbl);
     $('img').src = lastCanvas.toDataURL('image/png');
     $('out').style.display = 'block';
@@ -499,7 +512,6 @@ $('make').addEventListener('click', async () => {
   btn.disabled = false; btn.textContent = 'Создать чек';
 });
 
-// Открытие картинки в новой вкладке (100% работает на телефонах)
 $('dl').addEventListener('click', () => {
   if (!lastCanvas) {
     alert('Сначала создайте чек!');
@@ -526,7 +538,7 @@ $('share').addEventListener('click', () => {
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({ files: [file] });
       } else {
-        alert('Браузер не умеет делиться файлами. Используйте кнопку "Открыть картинку" и сохраните вручную.');
+        alert('Браузер не умеет делиться файлами. Используйте кнопку "Скачать PNG" и сохраните вручную.');
       }
     } catch (e) {}
   }, 'image/png');
@@ -598,7 +610,7 @@ async function scanLoop() {
 
   if (text) {
     stopCam();
-    const v = await verifyQr(text);
+    const v = verifyQr(text);
     showScanResult(v, text);
     return;
   }
@@ -606,17 +618,14 @@ async function scanLoop() {
   requestAnimationFrame(scanLoop);
 }
 
-async function verifyQr(text) {
-  // Формат: AS1|номер|сумма|дата|подпись
+function verifyQr(text) {
   const parts = text.split('|');
   if (parts.length !== 5 || parts[0] !== 'AS1') {
     return { ok: false, msg: 'Неверный формат QR-кода' };
   }
 
   const [_, number, total, dateCompactStr, sig] = parts;
-  
-  // Вычисляем ожидаемую подпись
-  const expectedSig = await makeSignature(number, total, dateCompactStr);
+  const expectedSig = makeSignature(number, total, dateCompactStr);
   
   if (expectedSig !== sig) {
     return { ok: false, msg: 'Подпись не совпадает. Чек поддельный или повреждён.' };
@@ -636,7 +645,6 @@ function showScanResult(v, raw) {
 
   let html = `<div class="result ${cls}"><h3>${title}</h3><div>${v.msg || ''}</div>`;
   if (v.ok && v.data) {
-    // Красиво форматируем дату из 202612071234
     let dStr = v.data.date;
     if(dStr.length === 12) {
       dStr = `${dStr.slice(6,8)}.${dStr.slice(4,6)}.${dStr.slice(0,4)} ${dStr.slice(8,10)}:${dStr.slice(10,12)}`;
